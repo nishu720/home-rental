@@ -1,182 +1,751 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Legendary Room Finder</title>
-    <style>
-        :root {
-            --primary: #6366f1;
-            --bg: #0f172a;
-            --card-bg: rgba(30, 41, 59, 0.7);
-            --text: #f8fafc;
-        }
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bagilu — find a room in Bengaluru</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Work+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --whitewash:#F3EEE1;
+    --whitewash-dim:#EAE3D0;
+    --ink:#23262B;
+    --ink-soft:#5B5B57;
+    --teal:#1F6F6B;
+    --teal-dark:#154C49;
+    --mustard:#D9A431;
+    --mustard-dark:#96701F;
+    --terracotta:#B5502D;
+    --terracotta-dark:#7E3A21;
+    --dusk:#262B52;
+    --dusk-2:#3A3F72;
+    --plate:#F6F1E4;
+    --brick:#7A5245;
+    --line: rgba(35,38,43,0.14);
+    --radius: 14px;
+    --shadow: 0 2px 0 rgba(35,38,43,0.06);
+    font-size: 16px;
+  }
 
-        body {
-            font-family: 'Inter', system-ui, sans-serif;
-            background: radial-gradient(circle at top left, #1e1b4b, #0f172a);
-            color: var(--text);
-            margin: 0;
-            padding: 2rem;
-            min-height: 100vh;
-        }
+  *{ box-sizing: border-box; }
+  html,body{ margin:0; padding:0; }
+  body{
+    background: var(--whitewash);
+    color: var(--ink);
+    font-family: 'Work Sans', sans-serif;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+  h1,h2,h3, .display{
+    font-family: 'Fraunces', serif;
+    font-weight: 600;
+    margin: 0;
+    letter-spacing: -0.01em;
+  }
+  .mono{ font-family: 'JetBrains Mono', monospace; }
+  a{ color: inherit; }
+  button{ font-family: inherit; cursor: pointer; }
+  :focus-visible{
+    outline: 3px solid var(--mustard);
+    outline-offset: 2px;
+  }
 
-        .container {
-            max-width: 1100px;
-            margin: 0 auto;
-        }
+  /* ---------- layout shell ---------- */
+  .wrap{ max-width: 1180px; margin: 0 auto; padding: 0 28px; }
 
-        header {
-            text-align: center;
-            margin-bottom: 3rem;
-        }
+  /* ---------- nav ---------- */
+  .nav{
+    display:flex; align-items:center; justify-content:space-between;
+    padding: 20px 0;
+  }
+  .brand{ display:flex; align-items:center; gap:10px; }
+  .brand-mark{
+    width: 34px; height: 34px; border-radius: 7px;
+    background: var(--teal);
+    position: relative; flex-shrink:0;
+  }
+  .brand-mark::after{
+    content:"";
+    position:absolute; right:7px; top:50%; transform:translateY(-50%);
+    width:4px; height:4px; border-radius:50%; background:var(--mustard);
+  }
+  .brand-name{ font-size: 1.35rem; font-weight: 700; }
+  .brand-sub{ font-size: 0.72rem; color: var(--ink-soft); letter-spacing: 0.06em; text-transform: uppercase; margin-top:1px;}
+  .nav-cta{
+    background: transparent;
+    border: 1.5px solid var(--ink);
+    color: var(--ink);
+    padding: 9px 16px;
+    border-radius: 999px;
+    font-size: 0.85rem;
+    font-weight: 500;
+  }
+  .nav-cta:hover{ background: var(--ink); color: var(--whitewash); }
 
-        h1 {
-            font-size: 3rem;
-            background: linear-gradient(to right, #818cf8, #c084fc);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            margin-bottom: 0.5rem;
-        }
+  /* ---------- hero ---------- */
+  .hero{
+    background: linear-gradient(180deg, var(--dusk) 0%, var(--dusk-2) 100%);
+    border-radius: 22px;
+    position: relative;
+    overflow: hidden;
+    padding: 56px 40px 0 40px;
+    margin-top: 6px;
+  }
+  .hero-copy{ max-width: 620px; position: relative; z-index: 2; }
+  .hero-eyebrow{
+    color: var(--mustard);
+    font-size: 0.78rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    font-weight: 600;
+    margin-bottom: 14px;
+  }
+  .hero h1{
+    color: var(--whitewash);
+    font-size: clamp(2rem, 4.2vw, 3.1rem);
+    line-height: 1.08;
+  }
+  .hero p{
+    color: #C9CCE4;
+    font-size: 1.02rem;
+    max-width: 480px;
+    margin: 16px 0 28px 0;
+  }
 
-        .search-container {
-            background: var(--card-bg);
-            backdrop-filter: blur(12px);
-            padding: 1.5rem;
-            border-radius: 1rem;
-            border: 1px solid rgba(255, 255, 255, 0.1);
-            display: flex;
-            gap: 1rem;
-            margin-bottom: 2rem;
-        }
+  .searchbar{
+    background: var(--plate);
+    border-radius: 14px;
+    padding: 14px;
+    display: grid;
+    grid-template-columns: 1.4fr 1fr auto;
+    gap: 10px;
+    box-shadow: 0 10px 0 rgba(0,0,0,0.12);
+    position: relative;
+    z-index: 3;
+    margin-bottom: -34px;
+  }
+  .searchbar::before{
+    content: "◐ NAMEPLATE ◑";
+    display:none;
+  }
+  .field{
+    display:flex; flex-direction:column; gap:3px;
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: 9px;
+    padding: 8px 12px;
+  }
+  .field label{
+    font-size: 0.66rem; text-transform: uppercase; letter-spacing: 0.06em;
+    color: var(--ink-soft); font-weight: 600;
+  }
+  .field input, .field select{
+    border: none; outline: none; font-family: inherit; font-size: 0.92rem;
+    background: transparent; color: var(--ink); padding: 0;
+  }
+  .search-btn{
+    background: var(--terracotta);
+    color: #fff;
+    border: none;
+    border-radius: 9px;
+    padding: 0 24px;
+    font-weight: 600;
+    font-size: 0.92rem;
+    transition: background 0.15s ease;
+  }
+  .search-btn:hover{ background: var(--terracotta-dark); }
 
-        input {
-            flex: 1;
-            background: rgba(0, 0, 0, 0.2);
-            border: 1px solid #334155;
-            padding: 0.8rem 1.2rem;
-            border-radius: 0.5rem;
-            color: white;
-            font-size: 1rem;
-        }
+  .street{
+    margin-top: 40px;
+    height: 108px;
+    display: flex;
+    align-items: flex-end;
+    gap: 2px;
+    opacity: 0.9;
+  }
+  .street svg{ display:block; height: 100%; }
 
-        input:focus {
-            outline: none;
-            border-color: var(--primary);
-            box-shadow: 0 0 0 2px rgba(99, 102, 241, 0.2);
-        }
+  /* ---------- filters ---------- */
+  .filters{
+    margin-top: 56px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    padding-bottom: 18px;
+    border-bottom: 1px solid var(--line);
+  }
+  .chip{
+    border: 1.5px solid var(--line);
+    background: #fff;
+    padding: 8px 16px;
+    border-radius: 999px;
+    font-size: 0.85rem;
+    font-weight: 500;
+    color: var(--ink-soft);
+  }
+  .chip.active{
+    background: var(--teal);
+    border-color: var(--teal);
+    color: #fff;
+  }
+  .filters-right{
+    margin-left: auto;
+    display:flex; gap:10px; align-items:center;
+    flex-wrap: wrap;
+  }
+  .select-mini{
+    border: 1.5px solid var(--line);
+    background: #fff;
+    border-radius: 999px;
+    padding: 8px 14px;
+    font-size: 0.85rem;
+    color: var(--ink);
+    font-family: inherit;
+  }
 
-        .grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
-            gap: 2rem;
-        }
+  .result-count{
+    padding: 16px 0 8px 0;
+    font-size: 0.88rem;
+    color: var(--ink-soft);
+  }
+  .result-count b{ color: var(--ink); }
 
-        .card {
-            background: var(--card-bg);
-            border-radius: 1rem;
-            overflow: hidden;
-            border: 1px solid rgba(255, 255, 255, 0.05);
-            transition: transform 0.3s ease, box-shadow 0.3s ease;
-        }
+  /* ---------- grid ---------- */
+  .grid{
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(268px, 1fr));
+    gap: 22px;
+    padding: 8px 0 70px 0;
+  }
+  .card{
+    background: #fff;
+    border-radius: var(--radius);
+    border: 1px solid var(--line);
+    overflow: hidden;
+    box-shadow: var(--shadow);
+    display: flex;
+    flex-direction: column;
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+  }
+  .card:hover{
+    transform: translateY(-3px);
+    box-shadow: 0 10px 22px rgba(35,38,43,0.10);
+  }
+  .door-plate{
+    height: 128px;
+    position: relative;
+    display:flex; align-items:center; justify-content:center;
+    overflow: hidden;
+  }
+  .door-plate .roof{
+    position:absolute; top:0; left:0; right:0; height: 14px;
+  }
+  .door-number{
+    font-family: 'Fraunces', serif;
+    font-weight: 700;
+    font-size: 2.6rem;
+    color: rgba(255,255,255,0.94);
+    letter-spacing: -0.02em;
+  }
+  .type-tag{
+    position: absolute;
+    top: 10px; left: 10px;
+    background: rgba(255,255,255,0.92);
+    color: var(--ink);
+    font-size: 0.66rem;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    padding: 4px 9px;
+    border-radius: 999px;
+  }
+  .avail-tag{
+    position:absolute; top:10px; right:10px;
+    font-size: 0.64rem;
+    font-weight: 600;
+    color: #fff;
+    background: rgba(35,38,43,0.5);
+    padding: 4px 8px;
+    border-radius: 999px;
+  }
 
-        .card:hover {
-            transform: translateY(-5px);
-            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.3);
-            border-color: rgba(99, 102, 241, 0.4);
-        }
+  .card-body{ padding: 16px 16px 18px 16px; display:flex; flex-direction:column; gap: 10px; flex:1; }
+  .card-title{ font-size: 1.02rem; font-weight: 600; }
+  .card-loc{ font-size: 0.82rem; color: var(--ink-soft); display:flex; align-items:center; gap:6px; }
+  .card-loc .dot{ width:4px; height:4px; border-radius:50%; background: var(--ink-soft); }
 
-        .card-img {
-            height: 200px;
-            background: #334155;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 3rem;
-        }
+  .amenities{ display:flex; flex-wrap:wrap; gap:6px; }
+  .amenity{
+    font-size: 0.7rem;
+    background: var(--whitewash-dim);
+    color: var(--ink-soft);
+    padding: 4px 9px;
+    border-radius: 999px;
+  }
 
-        .card-content {
-            padding: 1.5rem;
-        }
+  .card-foot{
+    margin-top: auto;
+    display:flex; align-items:center; justify-content:space-between;
+    padding-top: 10px;
+    border-top: 1px dashed var(--line);
+  }
+  .price{ font-size: 1.12rem; font-weight: 700; }
+  .price span{ font-size: 0.72rem; font-weight: 400; color: var(--ink-soft); margin-left:3px;}
+  .view-btn{
+    background: transparent;
+    border: 1.5px solid var(--ink);
+    padding: 7px 14px;
+    border-radius: 999px;
+    font-size: 0.8rem;
+    font-weight: 600;
+  }
+  .view-btn:hover{ background: var(--ink); color: #fff; }
 
-        .price {
-            color: #4ade80;
-            font-weight: bold;
-            font-size: 1.25rem;
-        }
+  .empty-state{
+    grid-column: 1 / -1;
+    text-align: center;
+    padding: 70px 20px;
+    color: var(--ink-soft);
+  }
+  .empty-state .glyph{ font-size: 2.4rem; margin-bottom: 12px; }
+  .empty-state h3{ font-family:'Fraunces',serif; font-size:1.2rem; margin-bottom:6px; color: var(--ink); }
+  .empty-state button{
+    margin-top: 16px;
+    background: var(--teal); color:#fff; border:none;
+    padding: 9px 18px; border-radius: 999px; font-weight:600; font-size:0.85rem;
+  }
 
-        .location {
-            color: #94a3b8;
-            font-size: 0.9rem;
-            margin: 0.5rem 0;
-        }
+  /* ---------- footer ---------- */
+  footer{
+    border-top: 1px solid var(--line);
+    padding: 26px 0 40px 0;
+    font-size: 0.8rem;
+    color: var(--ink-soft);
+    display:flex; justify-content:space-between; flex-wrap:wrap; gap:10px;
+  }
 
-        .tag {
-            display: inline-block;
-            background: rgba(99, 102, 241, 0.2);
-            color: #818cf8;
-            padding: 0.2rem 0.6rem;
-            border-radius: 0.4rem;
-            font-size: 0.8rem;
-            margin-top: 1rem;
-        }
-    </style>
+  /* ---------- modal ---------- */
+  .overlay{
+    position: fixed; inset:0;
+    background: rgba(35,38,43,0.55);
+    display:none; align-items:center; justify-content:center;
+    padding: 24px; z-index: 50;
+  }
+  .overlay.open{ display:flex; }
+  .modal{
+    background: #fff;
+    border-radius: 18px;
+    max-width: 560px; width:100%;
+    max-height: 88vh;
+    overflow-y: auto;
+    position: relative;
+  }
+  .modal-hero{
+    height: 168px;
+    position: relative;
+    display:flex; align-items:center; justify-content:center;
+  }
+  .modal-hero .door-number{ font-size: 3.4rem; }
+  .modal-close{
+    position:absolute; top:14px; right:14px;
+    width:34px; height:34px; border-radius:50%;
+    background: rgba(255,255,255,0.92); border:none;
+    font-size: 1.1rem; line-height:1; color: var(--ink);
+    display:flex; align-items:center; justify-content:center;
+  }
+  .modal-body{ padding: 24px 26px 30px 26px; }
+  .modal-title{ font-size: 1.4rem; margin-bottom: 4px; }
+  .modal-loc{ color: var(--ink-soft); font-size: 0.9rem; margin-bottom: 18px; }
+  .modal-stats{
+    display:grid; grid-template-columns: repeat(3,1fr); gap:10px;
+    margin-bottom: 20px;
+  }
+  .stat{
+    background: var(--whitewash);
+    border-radius: 10px;
+    padding: 10px 12px;
+  }
+  .stat-label{ font-size: 0.66rem; text-transform:uppercase; letter-spacing:0.05em; color: var(--ink-soft); margin-bottom:3px;}
+  .stat-value{ font-weight:700; font-size: 0.95rem; }
+  .modal-section-title{
+    font-size: 0.78rem; text-transform:uppercase; letter-spacing:0.06em;
+    color: var(--ink-soft); font-weight:700; margin-bottom:10px; margin-top: 20px;
+  }
+  .modal-amenities{ display:flex; flex-wrap:wrap; gap:8px; }
+  .modal-footer{
+    display:flex; align-items:center; justify-content:space-between;
+    margin-top: 26px; padding-top: 18px; border-top: 1px solid var(--line);
+  }
+  .contact-btn{
+    background: var(--terracotta); color:#fff; border:none;
+    padding: 12px 22px; border-radius: 999px; font-weight:700; font-size: 0.9rem;
+  }
+  .contact-btn:hover{ background: var(--terracotta-dark); }
+
+  @media (max-width: 620px){
+    .searchbar{ grid-template-columns: 1fr; margin-bottom: -18px; }
+    .hero{ padding: 40px 20px 0 20px; }
+    .street{ height: 60px; }
+    .filters-right{ margin-left: 0; }
+    .wrap{ padding: 0 18px; }
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    .card{ transition: none; }
+  }
+</style>
 </head>
 <body>
 
-    <div class="container">
-        <header>
-            <h1>HomeFlow</h1>
-            <p>Find your next legendary space.</p>
-        </header>
+<div class="wrap">
+  <nav class="nav">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true"></div>
+      <div>
+        <div class="brand-name">Bagilu</div>
+        <div class="brand-sub">Every door has a number</div>
+      </div>
+    </div>
+    <button class="nav-cta" type="button" onclick="alert('Listing submissions open soon — this is a demo build.')">List your room</button>
+  </nav>
 
-        <div class="search-container">
-            <input type="text" id="searchInput" placeholder="Search by city or area (e.g. Brooklyn, Downtown)...">
-        </div>
-
-        <div class="grid" id="homeGrid">
-            <!-- Homes will be injected here -->
-        </div>
+  <header class="hero">
+    <div class="hero-copy">
+      <div class="hero-eyebrow">Bengaluru room search</div>
+      <h1>A city of a thousand doors.<br>One of them is yours.</h1>
+      <p>Search PGs, 1RKs, 1BHKs and shared flats across Bengaluru — sorted the way a house-hunt actually feels, street by street.</p>
     </div>
 
-    <script>
-        const homes = [
-            { id: 1, title: "Modern Studio", location: "Downtown", price: 1200, icon: "🏙️", tag: "Fast WiFi" },
-            { id: 2, title: "Cozy Loft", location: "Brooklyn", price: 1500, icon: "🏠", tag: "Pet Friendly" },
-            { id: 3, title: "Skyline Suite", location: "Manhattan", price: 2800, icon: "✨", tag: "Luxury" },
-            { id: 4, title: "Garden Apartment", location: "Queens", price: 1100, icon: "🌿", tag: "Utilities Incl." },
-            { id: 5, title: "Sunny Room", location: "Brooklyn", price: 950, icon: "☀️", tag: "Quiet Area" },
-            { id: 6, title: "Artistic Flat", location: "SoHo", price: 2200, icon: "🎨", tag: "Furnished" }
-        ];
+    <div class="searchbar">
+      <div class="field">
+        <label for="searchInput">Search</label>
+        <input id="searchInput" type="text" placeholder="Try Koramangala, HSR, Whitefield…">
+      </div>
+      <div class="field">
+        <label for="localitySelect">Locality</label>
+        <select id="localitySelect">
+          <option value="">All localities</option>
+        </select>
+      </div>
+      <button class="search-btn" type="button" id="searchBtn">Find rooms</button>
+    </div>
 
-        const grid = document.getElementById('homeGrid');
-        const searchInput = document.getElementById('searchInput');
+    <div class="street" aria-hidden="true">
+      <svg viewBox="0 0 1400 108" preserveAspectRatio="none" width="100%">
+        <g id="streetRow"></g>
+      </svg>
+    </div>
+  </header>
 
-        function displayHomes(filteredHomes) {
-            grid.innerHTML = filteredHomes.map(home => `
-                <div class="card">
-                    <div class="card-img">${home.icon}</div>
-                    <div class="card-content">
-                        <div class="price">$${home.price}/mo</div>
-                        <h3>${home.title}</h3>
-                        <div class="location">📍 ${home.location}</div>
-                        <span class="tag">${home.tag}</span>
-                    </div>
-                </div>
-            `).join('');
+  <section class="filters" role="group" aria-label="Filter listings by room type">
+    <button class="chip active" data-type="all" type="button">All</button>
+    <button class="chip" data-type="PG" type="button">PG</button>
+    <button class="chip" data-type="1RK" type="button">1RK</button>
+    <button class="chip" data-type="1BHK" type="button">1BHK</button>
+    <button class="chip" data-type="Shared Flat" type="button">Shared flat</button>
+
+    <div class="filters-right">
+      <select class="select-mini" id="budgetSelect">
+        <option value="0">Any budget</option>
+        <option value="8000">Under ₹8,000</option>
+        <option value="12000">Under ₹12,000</option>
+        <option value="18000">Under ₹18,000</option>
+        <option value="25000">Under ₹25,000</option>
+      </select>
+      <select class="select-mini" id="sortSelect">
+        <option value="relevance">Sort: relevance</option>
+        <option value="priceAsc">Price: low to high</option>
+        <option value="priceDesc">Price: high to low</option>
+        <option value="nearest">Nearest commute</option>
+      </select>
+    </div>
+  </section>
+
+  <p class="result-count" id="resultCount"></p>
+
+  <main class="grid" id="grid"></main>
+
+  <footer>
+    <span>Bagilu — a demo house-hunting concept. All listings are sample data, not real addresses.</span>
+    <span>Built for Bengaluru, one gate at a time.</span>
+  </footer>
+</div>
+
+<div class="overlay" id="overlay">
+  <div class="modal" id="modalContent" role="dialog" aria-modal="true" aria-labelledby="modalTitle"></div>
+</div>
+
+<script>
+(function(){
+
+  var TYPE_COLORS = {
+    "PG": { fill: "#D9A431", dark: "#96701F" },
+    "1RK": { fill: "#1F6F6B", dark: "#154C49" },
+    "1BHK": { fill: "#B5502D", dark: "#7E3A21" },
+    "Shared Flat": { fill: "#7A5245", dark: "#4F342B" }
+  };
+
+  var LISTINGS = [
+    { id:1, door:"14", title:"Sunlit single near Sony World signal", locality:"Koramangala", type:"PG", rent:11500, commute:9, gender:"Women only", availFrom:"Available now", amenities:["Wi-Fi","Food included","Laundry","Power backup"] },
+    { id:2, door:"27", title:"Cosy studio above a filter coffee shop", locality:"Indiranagar", type:"1RK", rent:15000, commute:14, gender:"Any", availFrom:"Available now", amenities:["Wi-Fi","Attached bath","Balcony"] },
+    { id:3, door:"08", title:"Quiet 1BHK on a tree-lined bylane", locality:"Jayanagar", type:"1BHK", rent:19500, commute:20, gender:"Any", availFrom:"From 1 Aug", amenities:["Wi-Fi","Modular kitchen","Parking","Lift"] },
+    { id:4, door:"41", title:"Shared flat, three engineering students already in", locality:"BTM Layout", type:"Shared Flat", rent:7500, commute:11, gender:"Men only", availFrom:"Available now", amenities:["Wi-Fi","Washing machine","Near bus stop"] },
+    { id:5, door:"19", title:"Budget PG with home-style meals twice a day", locality:"Marathahalli", type:"PG", rent:8200, commute:22, gender:"Men only", availFrom:"Available now", amenities:["Food included","Wi-Fi","Power backup"] },
+    { id:6, door:"33", title:"Bright 1RK facing a park", locality:"HSR Layout", type:"1RK", rent:16200, commute:16, gender:"Any", availFrom:"From 15 Jul", amenities:["Wi-Fi","Gated community","Gym access"] },
+    { id:7, door:"05", title:"Spacious 1BHK, five minutes from tech park gate", locality:"Whitefield", type:"1BHK", rent:21000, commute:6, gender:"Any", availFrom:"Available now", amenities:["Wi-Fi","Parking","Lift","24x7 water"] },
+    { id:8, door:"22", title:"Women's PG with rooftop study space", locality:"Rajajinagar", type:"PG", rent:9800, commute:18, gender:"Women only", availFrom:"Available now", amenities:["Wi-Fi","Food included","Study room","CCTV"] },
+    { id:9, door:"16", title:"Shared flat near the metro, easy commute", locality:"Yelahanka", type:"Shared Flat", rent:6800, commute:25, gender:"Any", availFrom:"From 20 Jul", amenities:["Wi-Fi","Near metro","Balcony"] },
+    { id:10, door:"37", title:"Compact 1RK, walk to Banashankari temple", locality:"Banashankari", type:"1RK", rent:10500, commute:19, gender:"Any", availFrom:"Available now", amenities:["Wi-Fi","Attached bath","Water heater"] }
+  ];
+
+  var state = { type: "all", search: "", locality: "", budget: 0, sort: "relevance" };
+
+  var grid = document.getElementById("grid");
+  var resultCount = document.getElementById("resultCount");
+  var localitySelect = document.getElementById("localitySelect");
+  var searchInput = document.getElementById("searchInput");
+  var budgetSelect = document.getElementById("budgetSelect");
+  var sortSelect = document.getElementById("sortSelect");
+  var overlay = document.getElementById("overlay");
+  var modalContent = document.getElementById("modalContent");
+
+  function uniqueLocalities(){
+    var seen = {};
+    var out = [];
+    LISTINGS.forEach(function(l){
+      if(!seen[l.locality]){ seen[l.locality] = true; out.push(l.locality); }
+    });
+    out.sort();
+    return out;
+  }
+
+  function populateLocalities(){
+    uniqueLocalities().forEach(function(loc){
+      var opt = document.createElement("option");
+      opt.value = loc; opt.textContent = loc;
+      localitySelect.appendChild(opt);
+    });
+  }
+
+  function buildStreet(){
+    var svgNS = "http://www.w3.org/2000/svg";
+    var row = document.getElementById("streetRow");
+    var palette = ["#D9A431","#1F6F6B","#B5502D","#7A5245","#3A3F72"];
+    var x = 0;
+    for(var i=0;i<14;i++){
+      var w = 70 + (i % 3) * 14;
+      var h = 60 + (i % 4) * 12;
+      var color = palette[i % palette.length];
+      var g = document.createElementNS(svgNS, "g");
+
+      var body = document.createElementNS(svgNS, "rect");
+      body.setAttribute("x", x);
+      body.setAttribute("y", 108 - h);
+      body.setAttribute("width", w);
+      body.setAttribute("height", h);
+      body.setAttribute("fill", color);
+      body.setAttribute("opacity", "0.85");
+      g.appendChild(body);
+
+      var roof = document.createElementNS(svgNS, "polygon");
+      var rx = x, ry = 108 - h;
+      roof.setAttribute("points", (rx-4)+","+ry+" "+(rx+w/2)+","+(ry-16)+" "+(rx+w+4)+","+ry);
+      roof.setAttribute("fill", "#1B1F2E");
+      roof.setAttribute("opacity", "0.9");
+      g.appendChild(roof);
+
+      var door = document.createElementNS(svgNS, "rect");
+      door.setAttribute("x", x + w/2 - 6);
+      door.setAttribute("y", 108 - 22);
+      door.setAttribute("width", 12);
+      door.setAttribute("height", 22);
+      door.setAttribute("fill", "#1B1F2E");
+      door.setAttribute("opacity", "0.7");
+      g.appendChild(door);
+
+      row.appendChild(g);
+      x += w + 6;
+    }
+  }
+
+  function matches(l){
+    if(state.type !== "all" && l.type !== state.type) return false;
+    if(state.locality && l.locality !== state.locality) return false;
+    if(state.budget && l.rent > state.budget) return false;
+    if(state.search){
+      var q = state.search.toLowerCase();
+      var hay = (l.title + " " + l.locality + " " + l.type).toLowerCase();
+      if(hay.indexOf(q) === -1) return false;
+    }
+    return true;
+  }
+
+  function sortList(list){
+    var out = list.slice();
+    if(state.sort === "priceAsc") out.sort(function(a,b){ return a.rent - b.rent; });
+    else if(state.sort === "priceDesc") out.sort(function(a,b){ return b.rent - a.rent; });
+    else if(state.sort === "nearest") out.sort(function(a,b){ return a.commute - b.commute; });
+    return out;
+  }
+
+  function cardHTML(l){
+    var col = TYPE_COLORS[l.type];
+    var amenitiesHTML = l.amenities.slice(0,3).map(function(a){
+      return '<span class="amenity">' + a + '</span>';
+    }).join("");
+    return (
+      '<article class="card" tabindex="0" data-id="' + l.id + '">' +
+        '<div class="door-plate" style="background:' + col.fill + ';">' +
+          '<span class="type-tag">' + l.type + '</span>' +
+          '<span class="avail-tag">' + l.availFrom + '</span>' +
+          '<span class="door-number">' + l.door + '</span>' +
+        '</div>' +
+        '<div class="card-body">' +
+          '<div class="card-title">' + l.title + '</div>' +
+          '<div class="card-loc">' + l.locality + '<span class="dot"></span>' + l.commute + ' min commute</div>' +
+          '<div class="amenities">' + amenitiesHTML + '</div>' +
+          '<div class="card-foot">' +
+            '<div class="price">₹' + l.rent.toLocaleString('en-IN') + '<span>/month</span></div>' +
+            '<button class="view-btn" type="button" data-id="' + l.id + '">View door</button>' +
+          '</div>' +
+        '</div>' +
+      '</article>'
+    );
+  }
+
+  function render(){
+    var filtered = sortList(LISTINGS.filter(matches));
+    resultCount.innerHTML = '<b>' + filtered.length + '</b> room' + (filtered.length === 1 ? '' : 's') + ' found';
+
+    if(filtered.length === 0){
+      grid.innerHTML =
+        '<div class="empty-state">' +
+          '<div class="glyph">🚪</div>' +
+          '<h3>No doors match that search</h3>' +
+          '<p>Try a wider budget or a different locality.</p>' +
+          '<button type="button" id="resetBtn">Reset filters</button>' +
+        '</div>';
+      document.getElementById("resetBtn").addEventListener("click", resetFilters);
+      return;
+    }
+
+    grid.innerHTML = filtered.map(cardHTML).join("");
+
+    grid.querySelectorAll(".view-btn").forEach(function(btn){
+      btn.addEventListener("click", function(e){
+        e.stopPropagation();
+        openModal(parseInt(btn.getAttribute("data-id"), 10));
+      });
+    });
+    grid.querySelectorAll(".card").forEach(function(card){
+      card.addEventListener("click", function(){
+        openModal(parseInt(card.getAttribute("data-id"), 10));
+      });
+      card.addEventListener("keydown", function(e){
+        if(e.key === "Enter" || e.key === " "){
+          e.preventDefault();
+          openModal(parseInt(card.getAttribute("data-id"), 10));
         }
+      });
+    });
+  }
 
-        searchInput.addEventListener('input', (e) => {
-            const term = e.target.value.toLowerCase();
-            const filtered = homes.filter(home => 
-                home.location.toLowerCase().includes(term) || 
-                home.title.toLowerCase().includes(term)
-            );
-            displayHomes(filtered);
-        });
+  function resetFilters(){
+    state = { type: "all", search: "", locality: "", budget: 0, sort: "relevance" };
+    document.querySelectorAll(".chip").forEach(function(c){ c.classList.remove("active"); });
+    document.querySelector('.chip[data-type="all"]').classList.add("active");
+    searchInput.value = "";
+    localitySelect.value = "";
+    budgetSelect.value = "0";
+    sortSelect.value = "relevance";
+    render();
+  }
 
-        // Initialize
-        displayHomes(homes);
-    </script>
+  function openModal(id){
+    var l = LISTINGS.filter(function(x){ return x.id === id; })[0];
+    if(!l) return;
+    var col = TYPE_COLORS[l.type];
+    var amenitiesHTML = l.amenities.map(function(a){
+      return '<span class="amenity">' + a + '</span>';
+    }).join("");
+
+    modalContent.innerHTML =
+      '<div class="modal-hero" style="background:' + col.fill + ';">' +
+        '<button class="modal-close" type="button" id="modalCloseBtn" aria-label="Close details">✕</button>' +
+        '<span class="door-number">' + l.door + '</span>' +
+      '</div>' +
+      '<div class="modal-body">' +
+        '<h2 class="modal-title" id="modalTitle">' + l.title + '</h2>' +
+        '<div class="modal-loc">' + l.locality + ' · ' + l.type + '</div>' +
+        '<div class="modal-stats">' +
+          '<div class="stat"><div class="stat-label">Rent</div><div class="stat-value mono">₹' + l.rent.toLocaleString('en-IN') + '</div></div>' +
+          '<div class="stat"><div class="stat-label">Commute</div><div class="stat-value">' + l.commute + ' min</div></div>' +
+          '<div class="stat"><div class="stat-label">Preference</div><div class="stat-value">' + l.gender + '</div></div>' +
+        '</div>' +
+        '<div class="modal-section-title">Amenities</div>' +
+        '<div class="modal-amenities">' + amenitiesHTML + '</div>' +
+        '<div class="modal-footer">' +
+          '<div><div class="stat-label">Availability</div><div class="stat-value">' + l.availFrom + '</div></div>' +
+          '<button class="contact-btn" type="button" id="contactBtn">Contact owner</button>' +
+        '</div>' +
+      '</div>';
+
+    overlay.classList.add("open");
+    document.getElementById("modalCloseBtn").addEventListener("click", closeModal);
+    document.getElementById("contactBtn").addEventListener("click", function(){
+      alert("This is a demo listing — in a live version, this would open a chat or call with the owner of door No. " + l.door + ".");
+    });
+    document.getElementById("modalCloseBtn").focus();
+  }
+
+  function closeModal(){
+    overlay.classList.remove("open");
+    modalContent.innerHTML = "";
+  }
+
+  overlay.addEventListener("click", function(e){
+    if(e.target === overlay) closeModal();
+  });
+  document.addEventListener("keydown", function(e){
+    if(e.key === "Escape" && overlay.classList.contains("open")) closeModal();
+  });
+
+  document.querySelectorAll(".chip").forEach(function(chip){
+    chip.addEventListener("click", function(){
+      document.querySelectorAll(".chip").forEach(function(c){ c.classList.remove("active"); });
+      chip.classList.add("active");
+      state.type = chip.getAttribute("data-type");
+      render();
+    });
+  });
+
+  searchInput.addEventListener("input", function(){
+    state.search = searchInput.value.trim();
+    render();
+  });
+  document.getElementById("searchBtn").addEventListener("click", function(){
+    state.search = searchInput.value.trim();
+    render();
+  });
+  localitySelect.addEventListener("change", function(){
+    state.locality = localitySelect.value;
+    render();
+  });
+  budgetSelect.addEventListener("change", function(){
+    state.budget = parseInt(budgetSelect.value, 10);
+    render();
+  });
+  sortSelect.addEventListener("change", function(){
+    state.sort = sortSelect.value;
+    render();
+  });
+
+  populateLocalities();
+  buildStreet();
+  render();
+})();
+</script>
 </body>
 </html>
