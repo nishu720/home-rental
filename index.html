@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Legendary Room Finder</title>
+    <style>
+        :root {
+            --primary: #6366f1;
+            --bg: #0f172a;
+            --card-bg: rgba(30, 41, 59, 0.7);
+            --text: #f8fafc;
+        }
+
+        body {
+            font-family: 'Inter', system-ui, sans-serif;
+            background: radial-gradient(circle at top left, #1e1b4b, #0f172a);
+            color: var(--text);
+            margin: 0;
+            padding: 2rem;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 3rem;
+        }
+
+        h1 {
+            font-size: 3rem;
+            background: linear-gradient(to right, #818cf8, #c084fc);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 0.5rem;
+        }
+
+        .search-container {
+            background: var(--card-bg);
+            backdrop-filter: blur(12px);
+            padding: 1.5rem;
+            border-radius: 1rem;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        input {
+            flex: 1;
+            background: rgba(0, 0, 0, 0.2);
+            border: 1px solid #334155;
+            padding: 0.8rem 1.2rem;
+            border-radius: 0.5rem;
+            color: white;
+            font-size: 1rem;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 2px rgba(99, 102, 241, 0.2);
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 2rem;
+        }
+
+        .card {
+            background: var(--card-bg);
+            border-radius: 1rem;
+            overflow: hidden;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.3);
+            border-color: rgba(99, 102, 241, 0.4);
+        }
+
+        .card-img {
+            height: 200px;
+            background: #334155;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3rem;
+        }
+
+        .card-content {
+            padding: 1.5rem;
+        }
+
+        .price {
+            color: #4ade80;
+            font-weight: bold;
+            font-size: 1.25rem;
+        }
+
+        .location {
+            color: #94a3b8;
+            font-size: 0.9rem;
+            margin: 0.5rem 0;
+        }
+
+        .tag {
+            display: inline-block;
+            background: rgba(99, 102, 241, 0.2);
+            color: #818cf8;
+            padding: 0.2rem 0.6rem;
+            border-radius: 0.4rem;
+            font-size: 0.8rem;
+            margin-top: 1rem;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <header>
+            <h1>HomeFlow</h1>
+            <p>Find your next legendary space.</p>
+        </header>
+
+        <div class="search-container">
+            <input type="text" id="searchInput" placeholder="Search by city or area (e.g. Brooklyn, Downtown)...">
+        </div>
+
+        <div class="grid" id="homeGrid">
+            <!-- Homes will be injected here -->
+        </div>
+    </div>
+
+    <script>
+        const homes = [
+            { id: 1, title: "Modern Studio", location: "Downtown", price: 1200, icon: "🏙️", tag: "Fast WiFi" },
+            { id: 2, title: "Cozy Loft", location: "Brooklyn", price: 1500, icon: "🏠", tag: "Pet Friendly" },
+            { id: 3, title: "Skyline Suite", location: "Manhattan", price: 2800, icon: "✨", tag: "Luxury" },
+            { id: 4, title: "Garden Apartment", location: "Queens", price: 1100, icon: "🌿", tag: "Utilities Incl." },
+            { id: 5, title: "Sunny Room", location: "Brooklyn", price: 950, icon: "☀️", tag: "Quiet Area" },
+            { id: 6, title: "Artistic Flat", location: "SoHo", price: 2200, icon: "🎨", tag: "Furnished" }
+        ];
+
+        const grid = document.getElementById('homeGrid');
+        const searchInput = document.getElementById('searchInput');
+
+        function displayHomes(filteredHomes) {
+            grid.innerHTML = filteredHomes.map(home => `
+                <div class="card">
+                    <div class="card-img">${home.icon}</div>
+                    <div class="card-content">
+                        <div class="price">$${home.price}/mo</div>
+                        <h3>${home.title}</h3>
+                        <div class="location">📍 ${home.location}</div>
+                        <span class="tag">${home.tag}</span>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        searchInput.addEventListener('input', (e) => {
+            const term = e.target.value.toLowerCase();
+            const filtered = homes.filter(home => 
+                home.location.toLowerCase().includes(term) || 
+                home.title.toLowerCase().includes(term)
+            );
+            displayHomes(filtered);
+        });
+
+        // Initialize
+        displayHomes(homes);
+    </script>
+</body>
+</html>
